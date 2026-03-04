@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Games Around The Clock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #00ff88;
+      --green-dim: #00cc6a;
+      --bg-base: #080c10;
+      --bg-card: #111820;
+      --bg-elevated: #141c24;
+      --text-body: #c8d8e8;
+      --text-muted: #5a7080;
+      --gold: #ffd166;
+      --red: #ff4d6d;
+      --blue: #4da6ff;
+      --border: #1e2c3a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-body);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+      padding: 24px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-orb {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,255,136,0.06) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo a { text-decoration: none; }
+
+    .logo-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      color: var(--text-body);
+      display: block;
+      line-height: 1;
+    }
+
+    .logo-accent { color: var(--green); }
+
+    .logo-tagline {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      opacity: 0.4;
+    }
+
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 2px;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .label-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.7;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      margin-left: 6px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--text-body);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(0,255,136,0.08);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    input.valid {
+      border-color: var(--green);
+    }
+
+    input.invalid {
+      border-color: var(--red);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      min-height: 18px;
+      transition: color 0.2s;
+    }
+
+    .field-hint.error { color: var(--red); }
+    .field-hint.success { color: var(--green); }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--green);
+      color: #080c10;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-dim);
+      box-shadow: 0 0 20px rgba(0,255,136,0.25);
+    }
+
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .terms {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+
+    .terms a {
+      color: var(--text-body);
+      text-decoration: underline;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .card-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .card-footer a {
+      color: var(--green);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .card-footer a:hover { text-decoration: underline; }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .message.error {
+      background: rgba(255,77,109,0.1);
+      border: 1px solid rgba(255,77,109,0.3);
+      color: var(--red);
+      display: block;
+    }
+
+    .message.success {
+      background: rgba(0,255,136,0.08);
+      border: 1px solid rgba(0,255,136,0.2);
+      color: var(--green);
+      display: block;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(8,12,16,0.3);
+      border-top-color: #080c10;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .free-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,255,136,0.08);
+      border: 1px solid rgba(0,255,136,0.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--green);
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-bottom: 28px;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover { color: var(--text-body); }
+    .back-link svg { width: 14px; height: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="glow-orb"></div>
+
+  <div class="container">
+
+    <a href="/" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      Back to home
+    </a>
+
+    <div class="logo">
+      <a href="/">
+        <span class="logo-name">GAMES AROUND THE <span class="logo-accent">CLOCK</span></span>
+        <span class="logo-tagline">The only game site that dares you to beat its AI</span>
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="free-badge">✦ FREE TO PLAY</div>
+      <h1 class="card-title">CREATE ACCOUNT</h1>
+      <p class="card-subtitle">Pick your name. Step up to the table.</p>
+
+      <div id="message" class="message"></div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="username">
+            Username
+            <span class="label-hint">— this is your public name</span>
+          </label>
+          <input
+            type="text"
+            id="username"
+            placeholder="BigEarl_Spades"
+            required
+            autocomplete="off"
+            minlength="3"
+            maxlength="20"
+          >
+          <div class="field-hint" id="usernameHint">3–20 characters, letters and numbers only</div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required autocomplete="new-password" minlength="8">
+          <div class="field-hint" id="passwordHint">At least 8 characters</div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" placeholder="••••••••" required autocomplete="new-password">
+          <div class="field-hint" id="confirmHint"></div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">
+          CREATE MY ACCOUNT
+        </button>
+
+        <p class="terms">
+          By creating an account you agree to our terms of service. No credit card required.
+        </p>
+      </form>
+
+      <div class="divider"><span>ALREADY PLAYING?</span></div>
+
+      <div class="card-footer">
+        Already have an account? <a href="login.html">Sign in</a>
+      </div>
+    </div>
+
+  </div>
+
+  
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    const SUPABASE_URL = 'https://wtlvicibqnbutvcuymie.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_cPS2dzHns6kz3BVTYdWIaw_UGFtbKLU';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const form = document.getElementById('registerForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const messageEl = document.getElementById('message');
+
+    // Game types to initialize ELO for
+    const GAME_TYPES = ['blackjack', 'spades', 'bingo', 'chess', 'uno_style'];
+
+    function showMessage(text, type) {
+      messageEl.textContent = text;
+      messageEl.className = `message ${type}`;
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      submitBtn.innerHTML = loading
+        ? '<span class="spinner"></span>CREATING ACCOUNT...'
+        : 'CREATE MY ACCOUNT';
+    }
+
+    // Username validation
+    const usernameInput = document.getElementById('username');
+    const usernameHint = document.getElementById('usernameHint');
+
+    usernameInput.addEventListener('input', () => {
+      const val = usernameInput.value;
+      const valid = /^[a-zA-Z0-9_]{3,20}$/.test(val);
+      if (val.length === 0) {
+        usernameInput.className = '';
+        usernameHint.textContent = '3–20 characters, letters, numbers, underscores only';
+        usernameHint.className = 'field-hint';
+      } else if (valid) {
+        usernameInput.className = 'valid';
+        usernameHint.textContent = '✓ Looks good';
+        usernameHint.className = 'field-hint success';
+      } else {
+        usernameInput.className = 'invalid';
+        usernameHint.textContent = 'Letters, numbers, and underscores only (3–20 chars)';
+        usernameHint.className = 'field-hint error';
+      }
+    });
+
+    // Password match validation
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirmPassword');
+    const confirmHint = document.getElementById('confirmHint');
+
+    confirmInput.addEventListener('input', () => {
+      if (confirmInput.value.length === 0) {
+        confirmInput.className = '';
+        confirmHint.textContent = '';
+        confirmHint.className = 'field-hint';
+      } else if (confirmInput.value === passwordInput.value) {
+        confirmInput.className = 'valid';
+        confirmHint.textContent = '✓ Passwords match';
+        confirmHint.className = 'field-hint success';
+      } else {
+        confirmInput.className = 'invalid';
+        confirmHint.textContent = 'Passwords do not match';
+        confirmHint.className = 'field-hint error';
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = passwordInput.value;
+      const confirm = confirmInput.value;
+
+      // Validate
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+        showMessage('Username must be 3–20 characters, letters, numbers, and underscores only.', 'error');
+        return;
+      }
+
+      if (password !== confirm) {
+        showMessage('Passwords do not match.', 'error');
+        return;
+      }
+
+      if (password.length < 8) {
+        showMessage('Password must be at least 8 characters.', 'error');
+        return;
+      }
+
+      setLoading(true);
+      messageEl.className = 'message';
+
+      // Create auth user — database trigger handles the rest automatically
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username }
+        }
+      });
+
+      if (authError) {
+        showMessage(authError.message, 'error');
+        setLoading(false);
+        return;
+      }
+
+      // Update username separately after signup since trigger uses metadata
+      if (authData.user) {
+        await supabase
+          .from('users')
+          .update({ username })
+          .eq('id', authData.user.id);
+      }
+
+      showMessage('Account created! Taking you to the lobby...', 'success');
+      setTimeout(() => { window.location.href = 'lobby.html'; }, 1500);
+    });
+
+    // If already logged in, redirect
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.href = 'lobby.html';
+    });
+  </script>
+
+</body>
+</html>
